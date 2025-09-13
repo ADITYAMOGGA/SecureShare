@@ -17,7 +17,7 @@ interface UploadZoneProps {
   isUploading?: boolean;
 }
 
-export default function UploadZone({ onUpload }: UploadZoneProps) {
+export default function UploadZone({ onUpload, isUploading }: UploadZoneProps) {
   const [selectedFiles, setSelectedFiles] = useState<SelectedFile[]>([]);
   const [showOptions, setShowOptions] = useState(false);
   const dropZoneRef = useRef<HTMLDivElement>(null);
@@ -107,7 +107,7 @@ export default function UploadZone({ onUpload }: UploadZoneProps) {
             </motion.div>
           )}
         </Card>
-        <UploadOptions onUpload={handleUpload} onCancel={handleCancel} />
+        <UploadOptions onUpload={handleUpload} onCancel={handleCancel} isUploading={isUploading} />
       </motion.div>
     );
   }

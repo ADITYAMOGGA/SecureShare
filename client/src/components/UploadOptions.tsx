@@ -6,14 +6,15 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
-import { Lock, Clock } from "lucide-react";
+import { Lock, Clock, Loader2 } from "lucide-react";
 
 interface UploadOptionsProps {
   onUpload: (options: { expiryMinutes: number; password?: string }) => void;
   onCancel: () => void;
+  isUploading?: boolean;
 }
 
-export default function UploadOptions({ onUpload, onCancel }: UploadOptionsProps) {
+export default function UploadOptions({ onUpload, onCancel, isUploading }: UploadOptionsProps) {
   const [expiryMinutes, setExpiryMinutes] = useState(10);
   const [enablePassword, setEnablePassword] = useState(false);
   const [password, setPassword] = useState('');
@@ -119,10 +120,17 @@ export default function UploadOptions({ onUpload, onCancel }: UploadOptionsProps
           <Button
             onClick={handleUpload}
             className="w-full"
-            disabled={enablePassword && !password}
+            disabled={enablePassword && !password || isUploading}
             data-testid="button-upload"
           >
-            Upload File
+            {isUploading ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                Uploading...
+              </>
+            ) : (
+              'Upload File'
+            )}
           </Button>
         </motion.div>
       </motion.div>

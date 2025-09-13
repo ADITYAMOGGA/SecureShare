@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import multer from "multer";
-import { promises as fs } from "fs";
+import { promises as fs, createWriteStream, createReadStream } from "fs";
 import path from "path";
 import archiver from "archiver";
 import bcrypt from "bcryptjs";
@@ -39,7 +39,7 @@ async function createZipFile(files: Express.Multer.File[]): Promise<{ filePath: 
   const zipPath = path.join(uploadsDir, zipFileName);
   
   return new Promise((resolve, reject) => {
-    const output = require('fs').createWriteStream(zipPath);
+    const output = createWriteStream(zipPath);
     const archive = archiver('zip', { zlib: { level: 9 } });
 
     output.on('close', () => {
@@ -218,7 +218,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.setHeader('Content-Length', fileShare.fileSize);
 
       // Stream the file
-      const fileStream = require('fs').createReadStream(fileShare.filePath);
+      const fileStream = createReadStream(fileShare.filePath);
       fileStream.pipe(res);
 
     } catch (error) {
