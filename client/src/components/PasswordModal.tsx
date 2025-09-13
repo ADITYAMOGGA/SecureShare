@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -31,6 +32,12 @@ export default function PasswordModal({ isOpen, onClose, onSubmit, error }: Pass
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-md">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.95 }}
+          transition={{ duration: 0.2 }}
+        >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Lock className="w-5 h-5" />
@@ -50,34 +57,54 @@ export default function PasswordModal({ isOpen, onClose, onSubmit, error }: Pass
               autoFocus
               data-testid="input-modal-password"
             />
-            {error && (
-              <div className="flex items-center gap-2 text-sm text-destructive">
-                <AlertCircle className="w-4 h-4" />
-                <span>{error}</span>
-              </div>
-            )}
+            <AnimatePresence>
+              {error && (
+                <motion.div 
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  className="flex items-center gap-2 text-sm text-destructive"
+                >
+                  <AlertCircle className="w-4 h-4" />
+                  <span>{error}</span>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
           
           <div className="flex gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handleClose}
+            <motion.div
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
               className="flex-1"
-              data-testid="button-modal-cancel"
             >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleClose}
+                className="w-full"
+                data-testid="button-modal-cancel"
+              >
+                Cancel
+              </Button>
+            </motion.div>
+            <motion.div
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
               className="flex-1"
-              disabled={!password.trim()}
-              data-testid="button-modal-submit"
             >
-              Unlock
-            </Button>
+              <Button
+                type="submit"
+                className="w-full"
+                disabled={!password.trim()}
+                data-testid="button-modal-submit"
+              >
+                Unlock
+              </Button>
+            </motion.div>
           </div>
         </form>
+        </motion.div>
       </DialogContent>
     </Dialog>
   );

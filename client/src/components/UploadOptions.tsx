@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -27,7 +28,12 @@ export default function UploadOptions({ onUpload, onCancel }: UploadOptionsProps
   };
 
   return (
-    <Card className="p-6 space-y-6">
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
+    >
+      <Card className="p-6 space-y-6">
       <h3 className="text-lg font-semibold">Upload Options</h3>
       
       <div className="space-y-2">
@@ -62,39 +68,65 @@ export default function UploadOptions({ onUpload, onCancel }: UploadOptionsProps
           />
         </div>
         
-        {enablePassword && (
-          <div className="space-y-2">
-            <Label htmlFor="password">Enter Password</Label>
-            <Input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter a secure password..."
-              data-testid="input-password"
-            />
-          </div>
-        )}
+        <AnimatePresence>
+          {enablePassword && (
+            <motion.div 
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.3 }}
+              className="space-y-2"
+            >
+              <Label htmlFor="password">Enter Password</Label>
+              <Input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter a secure password..."
+                data-testid="input-password"
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
-      <div className="flex gap-2 pt-4">
-        <Button
-          variant="outline"
-          onClick={onCancel}
+      <motion.div 
+        className="flex gap-2 pt-4"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.2 }}
+      >
+        <motion.div
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
           className="flex-1"
-          data-testid="button-cancel"
         >
-          Cancel
-        </Button>
-        <Button
-          onClick={handleUpload}
+          <Button
+            variant="outline"
+            onClick={onCancel}
+            className="w-full"
+            data-testid="button-cancel"
+          >
+            Cancel
+          </Button>
+        </motion.div>
+        <motion.div
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
           className="flex-1"
-          disabled={enablePassword && !password}
-          data-testid="button-upload"
         >
-          Upload File
-        </Button>
-      </div>
+          <Button
+            onClick={handleUpload}
+            className="w-full"
+            disabled={enablePassword && !password}
+            data-testid="button-upload"
+          >
+            Upload File
+          </Button>
+        </motion.div>
+      </motion.div>
     </Card>
+    </motion.div>
   );
 }

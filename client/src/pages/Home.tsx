@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import UploadZone from "@/components/UploadZone";
 import DownloadZone from "@/components/DownloadZone";
 import FileShareCode from "@/components/FileShareCode";
+import AnimationProvider from "@/components/AnimationProvider";
 
 interface UploadResult {
   code: string;
@@ -57,66 +59,119 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="container mx-auto px-4 py-8">
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold mb-4">SecureShare</h1>
-          <p className="text-xl text-muted-foreground">
-            Fast, secure file sharing with password protection and auto-expiry
-          </p>
-        </div>
+    <AnimationProvider>
+      <div className="min-h-screen bg-background">
+        <div className="container mx-auto px-4 py-8">
+          <motion.div 
+            className="text-center mb-12"
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+          >
+            <motion.h1 
+              className="text-4xl font-bold mb-4"
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.2, duration: 0.5 }}
+            >
+              SecureShare
+            </motion.h1>
+            <motion.p 
+              className="text-xl text-muted-foreground"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.4, duration: 0.5 }}
+            >
+              Fast, secure file sharing with password protection and auto-expiry
+            </motion.p>
+          </motion.div>
 
-        <div className="grid lg:grid-cols-2 gap-8 max-w-6xl mx-auto">
-          {/* Upload Section */}
-          <div className="space-y-6">
-            <div className="text-center">
-              <h2 className="text-2xl font-semibold mb-2">Send Files</h2>
-              <p className="text-muted-foreground">
-                Upload files to share with others
-              </p>
-            </div>
-            
-            {uploadResult ? (
-              <div className="space-y-4">
-                <FileShareCode
-                  code={uploadResult.code}
-                  expiresAt={uploadResult.expiresAt}
-                  fileName={uploadResult.fileName}
-                  fileSize={uploadResult.fileSize}
-                  isPasswordProtected={uploadResult.isPasswordProtected}
-                  onExpired={handleExpired}
-                />
-                <button
-                  onClick={resetUpload}
-                  className="w-full text-sm text-muted-foreground hover:text-foreground transition-colors"
-                  data-testid="button-upload-new"
-                >
-                  Upload new files
-                </button>
+          <div className="grid lg:grid-cols-2 gap-8 max-w-6xl mx-auto">
+            {/* Upload Section */}
+            <motion.div 
+              className="space-y-6"
+              initial={{ opacity: 0, x: -50 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.6, duration: 0.5 }}
+            >
+              <div className="text-center">
+                <h2 className="text-2xl font-semibold mb-2">Send Files</h2>
+                <p className="text-muted-foreground">
+                  Upload files to share with others
+                </p>
               </div>
-            ) : (
-              <UploadZone onUpload={handleUpload} />
-            )}
+              
+              <AnimatePresence mode="wait">
+                {uploadResult ? (
+                  <motion.div 
+                    key="result"
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    transition={{ duration: 0.3 }}
+                    className="space-y-4"
+                  >
+                    <FileShareCode
+                      code={uploadResult.code}
+                      expiresAt={uploadResult.expiresAt}
+                      fileName={uploadResult.fileName}
+                      fileSize={uploadResult.fileSize}
+                      isPasswordProtected={uploadResult.isPasswordProtected}
+                      onExpired={handleExpired}
+                    />
+                    <motion.button
+                      onClick={resetUpload}
+                      className="w-full text-sm text-muted-foreground hover:text-foreground transition-colors"
+                      data-testid="button-upload-new"
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                    >
+                      Upload new files
+                    </motion.button>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="upload"
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <UploadZone onUpload={handleUpload} />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.div>
+
+            {/* Download Section */}
+            <motion.div 
+              className="space-y-6"
+              initial={{ opacity: 0, x: 50 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.8, duration: 0.5 }}
+            >
+              <div className="text-center">
+                <h2 className="text-2xl font-semibold mb-2">Receive Files</h2>
+                <p className="text-muted-foreground">
+                  Enter a 5-digit code to download
+                </p>
+              </div>
+              
+              <DownloadZone onDownload={handleDownload} />
+            </motion.div>
           </div>
 
-          {/* Download Section */}
-          <div className="space-y-6">
-            <div className="text-center">
-              <h2 className="text-2xl font-semibold mb-2">Receive Files</h2>
-              <p className="text-muted-foreground">
-                Enter a 5-digit code to download
-              </p>
-            </div>
-            
-            <DownloadZone onDownload={handleDownload} />
-          </div>
-        </div>
-
-        {/* Footer */}
-        <div className="text-center mt-16 text-sm text-muted-foreground">
-          <p>Files are automatically deleted after expiry for your security</p>
+          {/* Footer */}
+          <motion.div 
+            className="text-center mt-16 text-sm text-muted-foreground"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 1.2, duration: 0.5 }}
+          >
+            <p>Files are automatically deleted after expiry for your security</p>
+          </motion.div>
         </div>
       </div>
-    </div>
+    </AnimationProvider>
   );
 }
