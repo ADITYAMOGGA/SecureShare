@@ -59,6 +59,8 @@ export default function AnimationLayer({ files }: AnimationLayerProps) {
   });
 
   if (!files.length) return null;
+  
+  console.log('🚀 AnimationLayer rendering with files:', files.length);
 
   const overlay = (
     <div className="fixed inset-0 pointer-events-none z-50 overflow-hidden">

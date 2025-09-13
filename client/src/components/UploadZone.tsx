@@ -41,6 +41,7 @@ export default function UploadZone({ onUpload }: UploadZoneProps) {
     }, 500);
     
     console.log('Files selected:', acceptedFiles.map(f => f.name));
+    console.log('🎉 File burst animation triggered!');
   }, [triggerFileBurst]);
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
