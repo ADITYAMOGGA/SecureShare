@@ -14,6 +14,7 @@ interface SelectedFile {
 
 interface UploadZoneProps {
   onUpload: (files: File[], options: { expiryMinutes: number; password?: string }) => void;
+  isUploading?: boolean;
 }
 
 export default function UploadZone({ onUpload }: UploadZoneProps) {

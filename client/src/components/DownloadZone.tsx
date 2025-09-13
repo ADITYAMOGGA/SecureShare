@@ -2,16 +2,17 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
-import { Download, AlertCircle } from "lucide-react";
+import { Download, AlertCircle, Loader2 } from "lucide-react";
 import FileTypeIcon from "./FileTypeIcon";
 import PasswordModal from "./PasswordModal";
 
 interface FileInfo {
-  name: string;
-  size: string;
+  fileName: string;
+  fileSize: string;
   isMultiple: boolean;
-  itemCount?: number;
+  fileCount?: number;
   requiresPassword: boolean;
+  expiresAt: string;
 }
 
 interface DownloadZoneProps {
@@ -24,54 +25,36 @@ export default function DownloadZone({ onDownload }: DownloadZoneProps) {
   const [error, setError] = useState<string>('');
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [passwordError, setPasswordError] = useState<string>('');
+  const [loading, setLoading] = useState(false);
+  const [downloading, setDownloading] = useState(false);
 
-  // Mock file lookup based on code
-  const mockFiles: Record<string, FileInfo> = {
-    'AB3X9': {
-      name: 'presentation.pdf',
-      size: '2.4 MB',
-      isMultiple: false,
-      requiresPassword: true
-    },
-    'XY7K2': {
-      name: 'package.zip',
-      size: '15.8 MB',
-      isMultiple: true,
-      itemCount: 5,
-      requiresPassword: false
-    },
-    'QW8R5': {
-      name: 'expired-file.pdf',
-      size: '1.2 MB',
-      isMultiple: false,
-      requiresPassword: false
-    }
-  };
 
-  const handleLookup = () => {
+  const handleLookup = async () => {
     const upperCode = code.toUpperCase();
     setError('');
+    setFileInfo(null);
     
     if (upperCode.length !== 5) {
       setError('Please enter a 5-digit code');
       return;
     }
 
-    if (upperCode === 'QW8R5') {
-      setError('This file has expired. Please upload again.');
-      setFileInfo(null);
-      return;
+    setLoading(true);
+    try {
+      const response = await fetch(`/api/download/${upperCode}`);
+      const data = await response.json();
+      
+      if (!response.ok) {
+        setError(data.error || 'Failed to find file');
+        return;
+      }
+      
+      setFileInfo(data);
+    } catch (err) {
+      setError('Network error. Please try again.');
+    } finally {
+      setLoading(false);
     }
-
-    const file = mockFiles[upperCode];
-    if (!file) {
-      setError('Invalid code. Please check and try again.');
-      setFileInfo(null);
-      return;
-    }
-
-    console.log('File found:', file);
-    setFileInfo(file);
   };
 
   const handleDownload = () => {
@@ -80,22 +63,73 @@ export default function DownloadZone({ onDownload }: DownloadZoneProps) {
     if (fileInfo.requiresPassword) {
       setShowPasswordModal(true);
     } else {
-      console.log('Download started for:', fileInfo.name);
-      onDownload(code);
+      initiateDownload();
+    }
+  };
+
+  const initiateDownload = async (password?: string) => {
+    if (!fileInfo) return;
+    
+    setDownloading(true);
+    try {
+      const response = await fetch(`/api/download/${code.toUpperCase()}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ password }),
+      });
+      
+      if (!response.ok) {
+        const data = await response.json();
+        if (password) {
+          setPasswordError(data.error || 'Download failed');
+          return;
+        } else {
+          setError(data.error || 'Download failed');
+          return;
+        }
+      }
+      
+      // Get filename from response headers or use default
+      const contentDisposition = response.headers.get('content-disposition');
+      let filename = fileInfo.fileName;
+      if (contentDisposition) {
+        const match = contentDisposition.match(/filename="(.+)"/);
+        if (match) filename = match[1];
+      }
+      
+      // Create blob and download
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.style.display = 'none';
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      
+      // Clear password modal if it was open
+      setShowPasswordModal(false);
+      setPasswordError('');
+      
+    } catch (err) {
+      const errorMsg = 'Network error. Please try again.';
+      if (password) {
+        setPasswordError(errorMsg);
+      } else {
+        setError(errorMsg);
+      }
+    } finally {
+      setDownloading(false);
     }
   };
 
   const handlePasswordSubmit = (password: string) => {
-    // Mock password validation
-    if (password === 'wrong') {
-      setPasswordError('Invalid password. Please try again.');
-      return;
-    }
-    
     setPasswordError('');
-    setShowPasswordModal(false);
-    console.log('Download started with password for:', fileInfo?.name);
-    onDownload(code, password);
+    initiateDownload(password);
   };
 
   const formatCode = (value: string) => {
@@ -120,10 +154,14 @@ export default function DownloadZone({ onDownload }: DownloadZoneProps) {
             />
             <Button
               onClick={handleLookup}
-              disabled={code.length !== 5}
+              disabled={code.length !== 5 || loading}
               data-testid="button-lookup"
             >
-              Lookup
+              {loading ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                'Lookup'
+              )}
             </Button>
           </div>
 
@@ -141,17 +179,20 @@ export default function DownloadZone({ onDownload }: DownloadZoneProps) {
           <div className="space-y-4">
             <div className="flex items-center gap-3">
               <FileTypeIcon 
-                fileName={fileInfo.isMultiple ? 'archive.zip' : fileInfo.name} 
+                fileName={fileInfo.isMultiple ? 'archive.zip' : fileInfo.fileName} 
                 className="w-8 h-8" 
               />
               <div className="flex-1">
                 <h4 className="font-medium">
                   {fileInfo.isMultiple 
-                    ? `${fileInfo.itemCount} items in ${fileInfo.name}`
-                    : fileInfo.name
+                    ? `${fileInfo.fileCount} items compressed`
+                    : fileInfo.fileName
                   }
                 </h4>
-                <p className="text-sm text-muted-foreground">{fileInfo.size}</p>
+                <p className="text-sm text-muted-foreground">{fileInfo.fileSize}</p>
+                <p className="text-xs text-muted-foreground">
+                  Expires: {new Date(fileInfo.expiresAt).toLocaleString()}
+                </p>
               </div>
             </div>
 
@@ -165,10 +206,15 @@ export default function DownloadZone({ onDownload }: DownloadZoneProps) {
               onClick={handleDownload}
               className="w-full"
               size="lg"
+              disabled={downloading}
               data-testid="button-download"
             >
-              <Download className="w-4 h-4 mr-2" />
-              Download {fileInfo.isMultiple ? 'ZIP' : 'File'}
+              {downloading ? (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              ) : (
+                <Download className="w-4 h-4 mr-2" />
+              )}
+              {downloading ? 'Downloading...' : `Download ${fileInfo.isMultiple ? 'ZIP' : 'File'}`}
             </Button>
           </div>
         </Card>

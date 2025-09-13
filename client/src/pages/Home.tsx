@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useToast } from "@/hooks/use-toast";
 import UploadZone from "@/components/UploadZone";
 import DownloadZone from "@/components/DownloadZone";
 import FileShareCode from "@/components/FileShareCode";
@@ -7,7 +8,7 @@ import AnimationProvider from "@/components/AnimationProvider";
 
 interface UploadResult {
   code: string;
-  expiresAt: Date;
+  expiresAt: string;
   fileName: string;
   fileSize: string;
   isPasswordProtected: boolean;
@@ -15,33 +16,50 @@ interface UploadResult {
 
 export default function Home() {
   const [uploadResult, setUploadResult] = useState<UploadResult | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const { toast } = useToast();
 
-  const handleUpload = (files: File[], options: { expiryMinutes: number; password?: string }) => {
-    // Mock upload process
-    const code = Math.random().toString(36).substring(2, 7).toUpperCase();
-    const expiresAt = new Date(Date.now() + options.expiryMinutes * 60 * 1000);
+  const handleUpload = async (files: File[], options: { expiryMinutes: number; password?: string }) => {
+    setUploading(true);
     
-    // Calculate total size and name
-    const totalSize = files.reduce((acc, file) => acc + file.size, 0);
-    const formatFileSize = (bytes: number) => {
-      if (bytes === 0) return '0 Bytes';
-      const k = 1024;
-      const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-      const i = Math.floor(Math.log(bytes) / Math.log(k));
-      return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-    };
-
-    const fileName = files.length === 1 ? files[0].name : `${files.length} files.zip`;
-    
-    console.log('Upload completed:', { code, files: files.map(f => f.name), options });
-    
-    setUploadResult({
-      code,
-      expiresAt,
-      fileName,
-      fileSize: formatFileSize(totalSize),
-      isPasswordProtected: !!options.password
-    });
+    try {
+      const formData = new FormData();
+      files.forEach(file => {
+        formData.append('files', file);
+      });
+      formData.append('expiryMinutes', options.expiryMinutes.toString());
+      if (options.password) {
+        formData.append('password', options.password);
+      }
+      
+      const response = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+      
+      const data = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(data.error || 'Upload failed');
+      }
+      
+      setUploadResult(data);
+      
+      toast({
+        title: "Upload successful!",
+        description: `Files uploaded with code: ${data.code}`,
+      });
+      
+    } catch (error) {
+      console.error('Upload error:', error);
+      toast({
+        title: "Upload failed",
+        description: error instanceof Error ? error.message : "An unexpected error occurred",
+        variant: "destructive",
+      });
+    } finally {
+      setUploading(false);
+    }
   };
 
   const handleDownload = (code: string, password?: string) => {
@@ -113,7 +131,7 @@ export default function Home() {
                   >
                     <FileShareCode
                       code={uploadResult.code}
-                      expiresAt={uploadResult.expiresAt}
+                      expiresAt={new Date(uploadResult.expiresAt)}
                       fileName={uploadResult.fileName}
                       fileSize={uploadResult.fileSize}
                       isPasswordProtected={uploadResult.isPasswordProtected}
@@ -137,7 +155,7 @@ export default function Home() {
                     exit={{ opacity: 0, scale: 0.95 }}
                     transition={{ duration: 0.3 }}
                   >
-                    <UploadZone onUpload={handleUpload} />
+                    <UploadZone onUpload={handleUpload} isUploading={uploading} />
                   </motion.div>
                 )}
               </AnimatePresence>
