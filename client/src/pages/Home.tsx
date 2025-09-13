@@ -155,6 +155,27 @@ export default function Home() {
                       Upload new files
                     </motion.button>
                   </motion.div>
+                ) : uploading ? (
+                  <motion.div
+                    key="loading"
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    transition={{ duration: 0.3 }}
+                    className="flex flex-col items-center justify-center py-16 space-y-4"
+                  >
+                    <motion.div
+                      animate={{ rotate: 360 }}
+                      transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                      className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full"
+                    />
+                    <div className="text-center space-y-2">
+                      <h3 className="text-lg font-semibold">Uploading Files...</h3>
+                      <p className="text-muted-foreground">
+                        Processing your files and generating share code
+                      </p>
+                    </div>
+                  </motion.div>
                 ) : (
                   <motion.div
                     key="upload"
@@ -163,7 +184,7 @@ export default function Home() {
                     exit={{ opacity: 0, scale: 0.95 }}
                     transition={{ duration: 0.3 }}
                   >
-                    <UploadZone onUpload={handleUpload} isUploading={uploading} />
+                    <UploadZone onUpload={handleUpload} />
                   </motion.div>
                 )}
               </AnimatePresence>
