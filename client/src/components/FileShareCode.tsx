@@ -35,11 +35,9 @@ export default function FileShareCode({
       <div>
         <h3 className="text-lg font-semibold mb-2">Share Code</h3>
         <div className="flex items-center justify-center gap-2 mb-4">
-          <div className="animated-border px-4 py-2">
-            <span className="text-4xl font-mono font-bold tracking-wider text-primary">
-              {code}
-            </span>
-          </div>
+          <span className="text-4xl font-mono font-bold tracking-wider text-primary">
+            {code}
+          </span>
           <Button
             variant="ghost"
             size="icon"
