@@ -1,0 +1,145 @@
+🌐 Final Website Flow & Design (Pro Version)
+Layout
+
+SPA (Single Page).
+
+Two sections side by side on desktop:
+
+Left → Upload (Send Files)
+
+Right → Download (Receive Files)
+
+On mobile, stacked vertically.
+
+Minimal, modern, professional look.
+
+1. Upload Section (Left Side)
+Default State
+
+Big “+” Upload Icon in center.
+
+Text: “Click or drop files/folders to share”.
+
+Upload Handling
+
+Single File: upload directly.
+
+Multiple Files / Folder: auto-compress into ZIP.
+
+Before Upload (Options Prompt)
+
+After files are selected, show small options panel (clean, simple):
+
+Set Expiry Time:
+
+Dropdown: 10 min, 30 min, 1 hr, 24 hr.
+
+Default: 10 min.
+
+Timer adjusts accordingly.
+
+Set Password (Optional):
+
+Toggle switch → “Add password protection”.
+
+If ON → input field appears to enter password.
+
+Password can protect:
+
+Download access (required before download starts).
+
+OR ZIP file encryption (so the ZIP itself is password-locked).
+
+After Upload (Success State)
+
+Show:
+
+Big 5-digit code (centered, bold).
+
+Expiry countdown (based on selected time).
+
+File/package info with icons:
+
+Single file → show file type icon (PDF, DOCX, Image, Video, etc.).
+
+Multiple/folder → show ZIP icon.
+
+If password set → display lock icon with text “Password Protected”.
+
+Copy button beside code.
+
+2. Download Section (Right Side)
+Default State
+
+Input box → “Enter 5-digit code”.
+
+Button → Receive File.
+
+After Entering Code
+
+If password protected:
+
+Prompt user with clean modal: “Enter password to unlock download”.
+
+If wrong → error “Invalid password”.
+
+If single file:
+
+Show file icon + name + size.
+
+Big Download File button.
+
+If multiple/folder (ZIP):
+
+Show ZIP icon + info (“5 items in package.zip (24 MB)”).
+
+Optional dropdown preview of filenames inside.
+
+Big Download ZIP button.
+
+If expired:
+
+Show clean error: “This file has expired. Please upload again.”
+
+3. Design & Theme
+
+Colors:
+
+Background → Dark Charcoal (#121212).
+
+Primary Accent → Electric Blue (#007BFF).
+
+Text → White (#FFFFFF).
+
+File Icons:
+
+PDF → red PDF icon.
+
+Word → blue DOCX icon.
+
+Image → photo icon.
+
+Video → film icon.
+
+Folder/ZIP → yellow folder / blue ZIP icon.
+
+Style:
+
+Minimal cards, soft shadows, rounded corners.
+
+Smooth animations on transitions.
+
+Countdown timer always visible until expiry.
+
+4. Extra Polish
+
+Drag-and-drop animations (file floats into box).
+
+Copy button gives instant “Copied ✅” feedback.
+
+Auto-delete files after expiry.
+
+Smart mobile view (Upload on top, Download below).
+
+✨ With these upgrades, your site is no longer just “temporary file share” → it’s fast, secure, professional-grade file transfer.
+It competes with WeTransfer, Firefox Send (retired), SwissTransfer — but lighter and cleaner.
