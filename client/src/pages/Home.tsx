@@ -23,6 +23,7 @@ export default function Home() {
     setUploading(true);
     
     try {
+      const startTime = Date.now();
       const formData = new FormData();
       files.forEach(file => {
         formData.append('files', file);
@@ -41,6 +42,13 @@ export default function Home() {
       
       if (!response.ok) {
         throw new Error(data.error || 'Upload failed');
+      }
+      
+      // Ensure loading shows for at least 2 seconds
+      const elapsedTime = Date.now() - startTime;
+      const minLoadingTime = 2000; // 2 seconds
+      if (elapsedTime < minLoadingTime) {
+        await new Promise(resolve => setTimeout(resolve, minLoadingTime - elapsedTime));
       }
       
       setUploadResult(data);
