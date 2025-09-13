@@ -1,20 +1,17 @@
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { createPortal } from "react-dom";
 import FileTypeIcon from "./FileTypeIcon";
+import { useAnimations } from "./AnimationProvider";
 
-interface FileIconData {
-  id: string;
-  fileName: string;
-  startEdge: 'top' | 'right' | 'bottom' | 'left';
-  targetRect: DOMRect;
-}
+const RAIL_HEIGHT = 120;
+const ICON_SIZE = 40;
+const GAP = 12;
+const PADDING = 16;
 
-interface AnimationLayerProps {
-  files: FileIconData[];
-}
+export default function AnimationLayer() {
+  const { inFlightIcons, settledIcons, onIconSettled } = useAnimations();
 
-export default function AnimationLayer({ files }: AnimationLayerProps) {
-  const getStartPosition = (edge: string, targetRect: DOMRect) => {
+  const getStartPosition = (edge: string) => {
     const viewport = {
       width: window.innerWidth,
       height: window.innerHeight
@@ -52,74 +49,87 @@ export default function AnimationLayer({ files }: AnimationLayerProps) {
     }
   };
 
-  const getTargetPosition = (targetRect: DOMRect) => ({
-    x: targetRect.left + targetRect.width / 2,
-    y: targetRect.top + targetRect.height / 2,
-    rotate: 0
-  });
+  const getSlotPosition = (slotIndex: number) => {
+    const availableWidth = window.innerWidth - (PADDING * 2);
+    const iconsPerRow = Math.floor(availableWidth / (ICON_SIZE + GAP));
+    const totalIconWidth = iconsPerRow * (ICON_SIZE + GAP) - GAP;
+    const startX = (window.innerWidth - totalIconWidth) / 2;
+    
+    const row = Math.floor(slotIndex / iconsPerRow);
+    const col = slotIndex % iconsPerRow;
+    
+    return {
+      x: startX + col * (ICON_SIZE + GAP),
+      y: window.innerHeight - RAIL_HEIGHT + row * (ICON_SIZE + GAP) + PADDING,
+      rotate: 0
+    };
+  };
 
-  if (!files.length) return null;
-  
-  console.log('🚀 AnimationLayer rendering with files:', files.length);
+  if (!inFlightIcons.length && !settledIcons.length) return null;
 
   const overlay = (
     <div className="fixed inset-0 pointer-events-none z-50 overflow-hidden">
-      <AnimatePresence mode="popLayout">
-        {files.map((file, index) => {
-          const startPos = getStartPosition(file.startEdge, file.targetRect);
-          const targetPos = getTargetPosition(file.targetRect);
-          
-          return (
-            <motion.div
-              key={file.id}
-              className="absolute"
-              style={{
-                willChange: 'transform'
-              }}
-              initial={{
-                x: startPos.x,
-                y: startPos.y,
-                rotate: startPos.rotate,
-                scale: 0.5,
-                opacity: 0
-              }}
-              animate={{
-                x: targetPos.x,
-                y: targetPos.y,
-                rotate: targetPos.rotate,
-                scale: 1,
-                opacity: 1
-              }}
-              exit={{
-                scale: 0.3,
-                opacity: 0,
-                transition: { duration: 0.2 }
-              }}
-              transition={{
-                duration: 0.8 + index * 0.1,
-                delay: index * 0.05,
-                type: "spring",
-                damping: 20,
-                stiffness: 100
-              }}
-            >
-              <motion.div
-                animate={{
-                  rotate: [0, 5, -5, 0],
-                }}
-                transition={{
-                  duration: 2,
-                  repeat: Infinity,
-                  ease: "easeInOut"
-                }}
-                className="p-2 bg-card border border-card-border rounded-lg shadow-lg"
-              >
-                <FileTypeIcon fileName={file.fileName} className="w-8 h-8" />
-              </motion.div>
-            </motion.div>
-          );
-        })}
-      </AnimatePresence>
+      {/* In-flight icons */}
+      {inFlightIcons.map((icon) => {
+        const startPos = getStartPosition(icon.startEdge);
+        const slotPos = getSlotPosition(icon.slotIndex);
+        
+        return (
+          <motion.div
+            key={icon.id}
+            className="absolute"
+            style={{ willChange: 'transform' }}
+            initial={{
+              x: startPos.x,
+              y: startPos.y,
+              rotate: startPos.rotate,
+              scale: 0.5,
+              opacity: 0
+            }}
+            animate={{
+              x: slotPos.x,
+              y: slotPos.y,
+              rotate: slotPos.rotate,
+              scale: 1,
+              opacity: 1
+            }}
+            transition={{
+              duration: 1.2,
+              type: "spring",
+              damping: 15,
+              stiffness: 80
+            }}
+            onAnimationComplete={() => onIconSettled(icon.id)}
+          >
+            <div className="p-2 bg-card border border-card-border rounded-lg shadow-lg">
+              <FileTypeIcon fileName={icon.fileName} className="w-8 h-8" />
+            </div>
+          </motion.div>
+        );
+      })}
+
+      {/* Settled icons */}
+      {settledIcons.map((icon) => {
+        const slotPos = getSlotPosition(icon.slotIndex);
+        
+        return (
+          <motion.div
+            key={icon.id}
+            className="absolute"
+            style={{
+              x: slotPos.x,
+              y: slotPos.y,
+              rotate: slotPos.rotate
+            }}
+            initial={{ scale: 1, opacity: 1 }}
+            animate={{ scale: 1, opacity: 1 }}
+          >
+            <div className="p-2 bg-card border border-card-border rounded-lg shadow-lg">
+              <FileTypeIcon fileName={icon.fileName} className="w-8 h-8" />
+            </div>
+          </motion.div>
+        );
+      })}
     </div>
   );
 

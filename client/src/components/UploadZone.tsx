@@ -29,9 +29,8 @@ export default function UploadZone({ onUpload }: UploadZoneProps) {
     }));
     
     // Trigger file burst animation
-    if (dropZoneRef.current && acceptedFiles.length > 0) {
-      const rect = dropZoneRef.current.getBoundingClientRect();
-      triggerFileBurst(acceptedFiles, rect);
+    if (acceptedFiles.length > 0) {
+      triggerFileBurst(acceptedFiles);
     }
     
     // Delay showing options to let animation play

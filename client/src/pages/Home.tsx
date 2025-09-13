@@ -4,8 +4,6 @@ import UploadZone from "@/components/UploadZone";
 import DownloadZone from "@/components/DownloadZone";
 import FileShareCode from "@/components/FileShareCode";
 import AnimationProvider from "@/components/AnimationProvider";
-import FloatingIcons from "@/components/FloatingIcons";
-import TestAnimationButton from "@/components/TestAnimationButton";
 
 interface UploadResult {
   code: string;
@@ -63,7 +61,6 @@ export default function Home() {
   return (
     <AnimationProvider>
       <div className="min-h-screen bg-background">
-        <FloatingIcons />
         <div className="container mx-auto px-4 py-8">
           <motion.div 
             className="text-center mb-12"
@@ -174,7 +171,6 @@ export default function Home() {
             <p>Files are automatically deleted after expiry for your security</p>
           </motion.div>
         </div>
-        <TestAnimationButton />
       </div>
     </AnimationProvider>
   );
